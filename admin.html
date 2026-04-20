@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — iPay අවුරුදු 26</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .export-btn { display:inline-flex;align-items:center;gap:6px; }
+    .table-scroll { overflow-x:auto;-webkit-overflow-scrolling:touch; }
+    .tab-badge {
+      display:inline-flex;align-items:center;justify-content:center;
+      min-width:20px;height:20px;border-radius:50px;padding:0 5px;
+      background:rgba(255,140,0,0.2);color:var(--primary);
+      font-size:0.72rem;font-weight:700;margin-left:6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars-bg" aria-hidden="true"></div>
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Loading Admin Panel…</div>
+</div>
+
+<!-- ── Navigation ────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo">⚙️</div>
+    <div>
+      <div class="nav-title-en">Admin Panel</div>
+      <div class="nav-title-si">iPay Avurudu 26</div>
+    </div>
+  </a>
+  <div class="nav-actions">
+    <button class="dark-toggle">☀️</button>
+    <button class="hamburger" id="sidebar-toggle" aria-label="Toggle sidebar"><span></span><span></span><span></span></button>
+    <div class="nav-user-widget" style="position:relative">
+      <div class="nav-avatar" tabindex="0" role="button">
+        <span class="nav-avatar-letter">A</span>
+        <div class="user-dropdown" role="menu">
+          <a href="index.html" role="menuitem"><i class="fa fa-home"></i> Back to Site</a>
+          <a href="#" onclick="logout();return false;" role="menuitem"><i class="fa fa-right-from-bracket"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Sidebar overlay for mobile -->
+<div class="admin-sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div class="admin-layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────── -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div class="admin-sidebar-header">
+      <div style="font-weight:700;color:var(--secondary);">⚙️ Admin Panel</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;word-break:break-all;" id="admin-email-display"></div>
+    </div>
+    <nav class="admin-nav" aria-label="Admin navigation">
+      <div class="admin-nav-item active" data-panel="dashboard" onclick="switchPanel('dashboard',this)">
+        <span class="admin-nav-icon">📊</span> Dashboard
+      </div>
+      <div class="admin-nav-item" data-panel="participants" onclick="switchPanel('participants',this)">
+        <span class="admin-nav-icon">👥</span> Participants
+        <span class="tab-badge" id="badge-participants">0</span>
+      </div>
+      <div class="admin-nav-item" data-panel="users" onclick="switchPanel('users',this)">
+        <span class="admin-nav-icon">🙍</span> Users
+        <span class="tab-badge" id="badge-users">0</span>
+      </div>
+      <div class="admin-nav-item" data-panel="votes" onclick="switchPanel('votes',this)">
+        <span class="admin-nav-icon">🗳️</span> Votes
+        <span class="tab-badge" id="badge-votes">0</span>
+      </div>
+      <div class="admin-nav-item" data-panel="settings" onclick="switchPanel('settings',this)">
+        <span class="admin-nav-icon">🔧</span> Event Settings
+      </div>
+      <div class="admin-nav-item" data-panel="winners" onclick="switchPanel('winners',this)">
+        <span class="admin-nav-icon">🏆</span> Select Winners
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ── Main Content ─────────────────────────────────────── -->
+  <main class="admin-main" id="admin-main">
+
+    <!-- Access Denied -->
+    <div id="access-denied" class="hidden" style="text-align:center;padding:80px 24px;">
+      <div style="font-size:4rem;margin-bottom:16px;">🚫</div>
+      <h2 style="font-size:1.5rem;margin-bottom:8px;">Access Denied</h2>
+      <p style="color:var(--text-muted);margin-bottom:24px;">You don't have admin access. Please login with an admin account.</p>
+      <a href="login.html" class="btn btn-primary">Login</a>
+    </div>
+
+    <!-- ── Dashboard Panel ────────────────────────────────── -->
+    <div class="admin-panel active" id="panel-dashboard">
+      <div class="admin-header">
+        <div>
+          <h1 class="admin-title">📊 Dashboard</h1>
+          <div class="admin-subtitle">Real-time overview of iPay Avurudu 26</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:0.8rem;color:var(--text-muted);">Last updated: <span id="last-updated">—</span></span>
+          <button class="btn btn-ghost btn-sm" onclick="refreshAll()"><i class="fa fa-rotate"></i> Refresh</button>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-cards">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-orange"><span style="font-size:1.4rem;">👥</span></div>
+          <div class="stat-info">
+            <div class="stat-num" id="dash-users">—</div>
+            <div class="stat-name">Total Registered Users</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-gold"><span style="font-size:1.4rem;">🎭</span></div>
+          <div class="stat-info">
+            <div class="stat-num" id="dash-participants">—</div>
+            <div class="stat-name">Total Participants</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-blue"><span style="font-size:1.4rem;">👑</span></div>
+          <div class="stat-info">
+            <div class="stat-num" id="dash-male">—</div>
+            <div class="stat-name">Male (කුමාරා)</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-pink"><span style="font-size:1.4rem;">👸</span></div>
+          <div class="stat-info">
+            <div class="stat-num" id="dash-female">—</div>
+            <div class="stat-name">Female (කුමරිය)</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-green"><span style="font-size:1.4rem;">🗳️</span></div>
+          <div class="stat-info">
+            <div class="stat-num" id="dash-votes">—</div>
+            <div class="stat-name">Total Votes Cast</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Charts -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px;" id="quick-charts-wrap">
+        <!-- Male leaderboard snippet -->
+        <div class="admin-table-wrap">
+          <div class="admin-table-header">
+            <div class="admin-table-title">👑 Top Male Participants</div>
+          </div>
+          <div class="leaderboard-list" id="admin-lb-male" style="padding:16px;max-height:300px;overflow-y:auto;">
+            <div style="text-align:center;padding:20px;color:var(--text-muted)">Loading…</div>
+          </div>
+        </div>
+        <!-- Female leaderboard snippet -->
+        <div class="admin-table-wrap">
+          <div class="admin-table-header">
+            <div class="admin-table-title">👸 Top Female Participants</div>
+          </div>
+          <div class="leaderboard-list" id="admin-lb-female" style="padding:16px;max-height:300px;overflow-y:auto;">
+            <div style="text-align:center;padding:20px;color:var(--text-muted)">Loading…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Participants Panel ──────────────────────────────── -->
+    <div class="admin-panel" id="panel-participants">
+      <div class="admin-header">
+        <div>
+          <h1 class="admin-title">👥 Participants</h1>
+          <div class="admin-subtitle">All registered contestants</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm export-btn" onclick="exportCSV('participants')"><i class="fa fa-file-csv"></i> Export CSV</button>
+        </div>
+      </div>
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <div class="admin-table-title">All Participants <span class="tab-badge" id="participants-count-label">0</span></div>
+          <select id="part-filter" class="sort-select" onchange="filterParticipantsTable()" style="max-width:180px;">
+            <option value="all">All Categories</option>
+            <option value="male">Male (කුමාරා)</option>
+            <option value="female">Female (කුමරිය)</option>
+          </select>
+        </div>
+        <div class="table-scroll">
+          <table id="participants-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Category</th>
+                <th>Department</th>
+                <th>Votes</th>
+                <th>Joined</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="participants-tbody">
+              <tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted)">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Users Panel ────────────────────────────────────── -->
+    <div class="admin-panel" id="panel-users">
+      <div class="admin-header">
+        <div>
+          <h1 class="admin-title">🙍 Registered Users</h1>
+          <div class="admin-subtitle">All user accounts</div>
+        </div>
+        <button class="btn btn-ghost btn-sm export-btn" onclick="exportCSV('users')"><i class="fa fa-file-csv"></i> Export CSV</button>
+      </div>
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <div class="admin-table-title">All Users <span class="tab-badge" id="users-count-label">0</span></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Voted Male</th>
+                <th>Voted Female</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Votes Panel ────────────────────────────────────── -->
+    <div class="admin-panel" id="panel-votes">
+      <div class="admin-header">
+        <div>
+          <h1 class="admin-title">🗳️ Vote Log</h1>
+          <div class="admin-subtitle">Track who voted for whom</div>
+        </div>
+        <button class="btn btn-ghost btn-sm export-btn" onclick="exportCSV('votes')"><i class="fa fa-file-csv"></i> Export CSV</button>
+      </div>
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <div class="admin-table-title">All Votes <span class="tab-badge" id="votes-count-label">0</span></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Voter Email</th>
+                <th>Category</th>
+                <th>Voted For</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="votes-tbody">
+              <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted)">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Event Settings Panel ──────────────────────────── -->
+    <div class="admin-panel" id="panel-settings">
+      <div class="admin-header">
+        <div>
+          <h1 class="admin-title">🔧 Event Settings</h1>
+          <div class="admin-subtitle">Control the voting event</div>
+        </div>
+      </div>
+
+      <!-- Voting Toggle -->
+      <div class="voting-control">
+        <div>
+          <div class="voting-status">
+            <div class="status-dot" id="voting-dot"></div>
+            <span id="voting-status-label">Loading…</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">
+            When voting is enabled, logged-in users can cast their votes.
+          </p>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button id="enable-voting-btn"  class="btn btn-success" onclick="setVoting(true)">
+            <i class="fa fa-play"></i> Start Voting
+          </button>
+          <button id="disable-voting-btn" class="btn btn-danger"  onclick="setVoting(false)">
+            <i class="fa fa-stop"></i> End Voting
+          </button>
+        </div>
+      </div>
+
+      <!-- Show Vote Counts Toggle -->
+      <div class="card" style="padding:28px;margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:600;margin-bottom:4px;">Show Vote Counts Publicly</div>
+            <div style="font-size:0.85rem;color:var(--text-muted);">Toggle whether vote counts are visible to regular users on participant cards.</div>
+          </div>
+          <label style="position:relative;display:inline-block;width:52px;height:28px;cursor:pointer;">
+            <input type="checkbox" id="show-counts-toggle" style="opacity:0;width:0;height:0;" onchange="setShowCounts(this.checked)">
+            <span id="toggle-knob" style="
+              position:absolute;inset:0;background:var(--glass-border);border-radius:28px;transition:0.3s;
+              cursor:pointer;
+            "></span>
+            <span id="toggle-circle" style="
+              position:absolute;left:4px;top:4px;width:20px;height:20px;background:#fff;border-radius:50%;
+              transition:0.3s;pointer-events:none;
+            "></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Winners Panel ──────────────────────────────────── -->
+    <div class="admin-panel" id="panel-winners">
+      <div class="admin-header">
+        <div>
+          <h1 class="admin-title">🏆 Select Winners</h1>
+          <div class="admin-subtitle">Crown the Avurudu King & Queen</div>
+        </div>
+        <a href="winners.html" class="btn btn-gold btn-sm" target="_blank">
+          <i class="fa fa-eye"></i> Preview Winners Page
+        </a>
+      </div>
+
+      <div class="winner-selection-grid">
+        <!-- Male Winner -->
+        <div class="winner-selection-card">
+          <div class="winner-selection-title">
+            👑 <span style="font-family:'Noto Serif Sinhala',serif;">කුමාරා</span> — Male Winner
+          </div>
+          <select id="male-winner-select" class="winner-select">
+            <option value="">— Select Male Winner —</option>
+          </select>
+          <button class="btn btn-primary btn-full" onclick="setWinner('male')">
+            👑 Crown as කුමාරා
+          </button>
+          <div id="current-male-winner" style="margin-top:16px;padding:12px;background:var(--glass);border-radius:var(--radius-sm);font-size:0.85rem;color:var(--text-muted);">
+            Current winner: <strong style="color:var(--secondary)">Not selected</strong>
+          </div>
+        </div>
+
+        <!-- Female Winner -->
+        <div class="winner-selection-card">
+          <div class="winner-selection-title">
+            👸 <span style="font-family:'Noto Serif Sinhala',serif;">කුමරිය</span> — Female Winner
+          </div>
+          <select id="female-winner-select" class="winner-select">
+            <option value="">— Select Female Winner —</option>
+          </select>
+          <button class="btn btn-primary btn-full" onclick="setWinner('female')">
+            👸 Crown as කුමරිය
+          </button>
+          <div id="current-female-winner" style="margin-top:16px;padding:12px;background:var(--glass);border-radius:var(--radius-sm);font-size:0.85rem;color:var(--text-muted);">
+            Current winner: <strong style="color:var(--secondary)">Not selected</strong>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;padding:16px 24px;background:rgba(255,215,0,0.05);border:1px solid rgba(255,215,0,0.2);border-radius:var(--radius);">
+        <p style="font-size:0.875rem;color:var(--text-muted);">
+          💡 <strong>Tip:</strong> After selecting winners, visit the <a href="winners.html" style="color:var(--primary)">Winners Page</a> to see the announcement with confetti! The winner display will automatically update.
+        </p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="delete-modal" role="dialog" aria-modal="true">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <h2 class="modal-title">⚠️ Confirm Delete</h2>
+      <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+    </div>
+    <p style="color:var(--text-muted);margin-bottom:20px;" id="delete-modal-msg">Are you sure you want to remove this participant? Their votes will also be deleted.</p>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-ghost btn-full" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-danger btn-full" id="confirm-delete-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" aria-live="polite"></div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+// Data cache
+let allParticipantsData = [];
+let allUsersData        = [];
+let allVotesData        = [];
+let currentSettings     = {};
+let pendingDeleteId     = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  initAuth(async (user, admin) => {
+    hideLoading();
+    if (!user) {
+      showAccessDenied();
+      return;
+    }
+    if (!admin) {
+      showAccessDenied();
+      return;
+    }
+    // Show admin email
+    document.getElementById('admin-email-display').textContent = user.email;
+    document.querySelector('.nav-avatar-letter').textContent = (user.displayName || user.email)[0].toUpperCase();
+    document.querySelector('.nav-user-name') && (document.querySelector('.nav-user-name').textContent = user.displayName || user.email);
+
+    await refreshAll();
+  });
+  setTimeout(hideLoading, 5000);
+});
+
+function showAccessDenied() {
+  document.getElementById('access-denied').classList.remove('hidden');
+  document.getElementById('panel-dashboard').classList.remove('active');
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+}
+
+function switchPanel(name, el) {
+  document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  // Close sidebar on mobile after selecting a panel
+  if (window.innerWidth < 900) closeSidebar();
+  // Load data for panel
+  if (name === 'participants') renderParticipantsTable();
+  if (name === 'users')        renderUsersTable();
+  if (name === 'votes')        renderVotesTable();
+  if (name === 'settings')     renderSettings();
+  if (name === 'winners')      renderWinnersPanel();
+}
+
+async function refreshAll() {
+  document.getElementById('last-updated').textContent = new Date().toLocaleTimeString();
+  await Promise.all([
+    loadParticipants(),
+    loadUsers(),
+    loadVotes(),
+    loadSettings(),
+  ]);
+  renderDashboard();
+}
+
+// ── Data Loaders ─────────────────────────────────────────────
+async function loadParticipants() {
+  const snap = await db.collection('participants').orderBy('voteCount','desc').get().catch(() => null);
+  if (!snap) return;
+  allParticipantsData = [];
+  snap.forEach(doc => allParticipantsData.push({ id: doc.id, ...doc.data() }));
+  document.getElementById('badge-participants').textContent = allParticipantsData.length;
+  document.getElementById('participants-count-label').textContent = allParticipantsData.length;
+}
+
+async function loadUsers() {
+  const snap = await db.collection('users').orderBy('createdAt','desc').get().catch(() => null);
+  if (!snap) return;
+  allUsersData = [];
+  snap.forEach(doc => allUsersData.push({ id: doc.id, ...doc.data() }));
+  document.getElementById('badge-users').textContent = allUsersData.length;
+  document.getElementById('users-count-label').textContent = allUsersData.length;
+}
+
+async function loadVotes() {
+  const snap = await db.collection('votes').orderBy('createdAt','desc').get().catch(() => null);
+  if (!snap) return;
+  allVotesData = [];
+  snap.forEach(doc => allVotesData.push({ id: doc.id, ...doc.data() }));
+  document.getElementById('badge-votes').textContent = allVotesData.length;
+  document.getElementById('votes-count-label').textContent = allVotesData.length;
+}
+
+async function loadSettings() {
+  const snap = await db.collection('settings').doc('event').get().catch(() => null);
+  currentSettings = snap?.data() || {};
+}
+
+// ── Dashboard Render ─────────────────────────────────────────
+function renderDashboard() {
+  const users  = allUsersData.length;
+  const total  = allParticipantsData.length;
+  const males  = allParticipantsData.filter(p => p.category === 'male').length;
+  const females= allParticipantsData.filter(p => p.category === 'female').length;
+  const votes  = allVotesData.length;
+
+  document.getElementById('dash-users').textContent        = users;
+  document.getElementById('dash-participants').textContent = total;
+  document.getElementById('dash-male').textContent         = males;
+  document.getElementById('dash-female').textContent       = females;
+  document.getElementById('dash-votes').textContent        = votes;
+
+  renderAdminLeaderboard('male',   'admin-lb-male');
+  renderAdminLeaderboard('female', 'admin-lb-female');
+}
+
+function renderAdminLeaderboard(cat, elId) {
+  const el   = document.getElementById(elId);
+  if (!el) return;
+  const list = allParticipantsData.filter(p => p.category === cat);
+  if (!list.length) { el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted)">No participants</div>`; return; }
+  const maxV = list[0]?.voteCount || 1;
+  let html = '';
+  list.slice(0,5).forEach((p, i) => {
+    const pct = Math.round(((p.voteCount||0) / maxV) * 100);
+    const rankColors = ['background:rgba(255,215,0,0.8);color:#222','background:rgba(192,192,192,0.8);color:#222','background:rgba(205,127,50,0.8);color:#fff'];
+    const rankStyle  = rankColors[i] || 'background:rgba(255,255,255,0.08);color:var(--text-muted)';
+    const imgSrc = p.photoURL
+      ? escHtml(p.photoURL)
+      : `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=FF8C00&color=fff&size=80`;
+    html += `<div class="leaderboard-item">
+      <div class="lb-rank" style="${rankStyle}">${i < 3 ? ['🥇','🥈','🥉'][i] : '#'+(i+1)}</div>
+      <img class="lb-avatar" src="${imgSrc}" alt="${escHtml(p.name)}" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=FF8C00&color=fff&size=80'">
+      <div class="lb-info">
+        <div class="lb-name">${escHtml(p.name)}</div>
+        <div class="lb-votes">${p.voteCount||0} votes</div>
+      </div>
+      <div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%"></div></div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ── Participants Table ────────────────────────────────────────
+function filterParticipantsTable() { renderParticipantsTable(); }
+
+function renderParticipantsTable() {
+  const filter = document.getElementById('part-filter')?.value || 'all';
+  let list = filter === 'all' ? allParticipantsData : allParticipantsData.filter(p => p.category === filter);
+  const tbody = document.getElementById('participants-tbody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted)">No participants found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map((p, i) => {
+    const imgSrc = p.photoURL
+      ? escHtml(p.photoURL)
+      : '';
+    const imgEl = imgSrc
+      ? `<img class="table-avatar" src="${imgSrc}" alt="${escHtml(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=table-avatar-placeholder>${escHtml(p.name)[0]}</div>'">`
+      : `<div class="table-avatar-placeholder">${escHtml(p.name)[0]}</div>`;
+    const catBadge = p.category === 'male'
+      ? `<span class="badge badge-blue">👑 Male</span>`
+      : `<span class="badge badge-pink">👸 Female</span>`;
+    const joined = p.createdAt?.toDate ? p.createdAt.toDate().toLocaleDateString() : '—';
+    return `<tr>
+      <td style="color:var(--text-muted)">${i+1}</td>
+      <td>${imgEl}</td>
+      <td style="font-weight:600;">${escHtml(p.name)}</td>
+      <td style="color:var(--text-muted);font-size:0.82rem;">${escHtml(p.email)}</td>
+      <td>${catBadge}</td>
+      <td style="color:var(--text-muted);font-size:0.82rem;">${escHtml(p.dept||'—')}</td>
+      <td><span style="font-weight:700;color:var(--secondary)">${p.voteCount||0}</span></td>
+      <td style="color:var(--text-muted);font-size:0.82rem;white-space:nowrap;">${joined}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="confirmDelete('${escHtml(p.id)}','${escHtml(p.name)}')"><i class="fa fa-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Users Table ───────────────────────────────────────────────
+function renderUsersTable() {
+  const tbody = document.getElementById('users-tbody');
+  // Build a map of votes per user
+  const voteMap = {};
+  allVotesData.forEach(v => {
+    if (!voteMap[v.voterId]) voteMap[v.voterId] = {};
+    voteMap[v.voterId][v.category] = v.participantId;
+  });
+  // Name map for participants
+  const nameMap = {};
+  allParticipantsData.forEach(p => nameMap[p.id] = p.name);
+
+  if (!allUsersData.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">No users found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = allUsersData.map((u, i) => {
+    const role    = u.isAdmin ? `<span class="badge badge-gold">⚙️ Admin</span>` : `<span class="badge badge-blue">👤 User</span>`;
+    const joined  = u.createdAt?.toDate ? u.createdAt.toDate().toLocaleDateString() : '—';
+    const vMale   = voteMap[u.id]?.male   ? escHtml(nameMap[voteMap[u.id].male]   || 'Unknown') : '—';
+    const vFemale = voteMap[u.id]?.female ? escHtml(nameMap[voteMap[u.id].female] || 'Unknown') : '—';
+    return `<tr>
+      <td style="color:var(--text-muted)">${i+1}</td>
+      <td style="font-weight:600;">${escHtml(u.name||'—')}</td>
+      <td style="color:var(--text-muted);font-size:0.82rem;">${escHtml(u.email||'—')}</td>
+      <td>${role}</td>
+      <td style="font-size:0.82rem;">${vMale}</td>
+      <td style="font-size:0.82rem;">${vFemale}</td>
+      <td style="color:var(--text-muted);font-size:0.82rem;white-space:nowrap;">${joined}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Votes Table ───────────────────────────────────────────────
+function renderVotesTable() {
+  const tbody = document.getElementById('votes-tbody');
+  const nameMap = {};
+  allParticipantsData.forEach(p => nameMap[p.id] = p.name);
+  if (!allVotesData.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted)">No votes cast yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = allVotesData.map((v, i) => {
+    const catBadge = v.category === 'male'
+      ? `<span class="badge badge-blue">👑 Male</span>`
+      : `<span class="badge badge-pink">👸 Female</span>`;
+    const votedFor = nameMap[v.participantId] || 'Unknown';
+    const time = v.createdAt?.toDate ? v.createdAt.toDate().toLocaleString() : '—';
+    return `<tr>
+      <td style="color:var(--text-muted)">${i+1}</td>
+      <td style="font-size:0.82rem;">${escHtml(v.voterEmail||'—')}</td>
+      <td>${catBadge}</td>
+      <td style="font-weight:600;">${escHtml(votedFor)}</td>
+      <td style="color:var(--text-muted);font-size:0.82rem;white-space:nowrap;">${time}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Settings Panel ────────────────────────────────────────────
+function renderSettings() {
+  const enabled = currentSettings.votingEnabled === true;
+  const showCts = currentSettings.showVoteCounts !== false;
+  const dot     = document.getElementById('voting-dot');
+  const label   = document.getElementById('voting-status-label');
+  dot.className = 'status-dot ' + (enabled ? 'status-active' : 'status-inactive');
+  label.textContent = enabled ? 'Voting is OPEN' : 'Voting is CLOSED';
+
+  // Toggle checkox
+  const toggle = document.getElementById('show-counts-toggle');
+  toggle.checked = showCts;
+  updateToggleVisual(showCts);
+}
+
+function updateToggleVisual(checked) {
+  const knob   = document.getElementById('toggle-knob');
+  const circle = document.getElementById('toggle-circle');
+  if (knob)   knob.style.background   = checked ? 'var(--success)' : 'var(--glass-border)';
+  if (circle) circle.style.transform  = checked ? 'translateX(24px)' : 'translateX(0)';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('show-counts-toggle')?.addEventListener('change', e => {
+    updateToggleVisual(e.target.checked);
+  });
+});
+
+async function setVoting(enabled) {
+  try {
+    await db.collection('settings').doc('event').set({ votingEnabled: enabled }, { merge: true });
+    currentSettings.votingEnabled = enabled;
+    renderSettings();
+    showToast(enabled ? 'Voting Started! 🗳️' : 'Voting Ended 🔒', '', enabled ? 'success' : 'info');
+  } catch(e) {
+    showToast('Error', 'Failed to update setting.', 'error');
+  }
+}
+
+async function setShowCounts(show) {
+  try {
+    await db.collection('settings').doc('event').set({ showVoteCounts: show }, { merge: true });
+    currentSettings.showVoteCounts = show;
+    showToast(show ? 'Vote counts now visible' : 'Vote counts hidden', '', 'info');
+  } catch(e) {
+    showToast('Error', 'Failed to update setting.', 'error');
+  }
+}
+
+// ── Winners Panel ─────────────────────────────────────────────
+function renderWinnersPanel() {
+  const maleSelect   = document.getElementById('male-winner-select');
+  const femaleSelect = document.getElementById('female-winner-select');
+
+  const males   = allParticipantsData.filter(p => p.category === 'male');
+  const females = allParticipantsData.filter(p => p.category === 'female');
+
+  maleSelect.innerHTML   = '<option value="">— Select Male Winner —</option>' +
+    males.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.voteCount||0} votes)</option>`).join('');
+  femaleSelect.innerHTML = '<option value="">— Select Female Winner —</option>' +
+    females.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${p.voteCount||0} votes)</option>`).join('');
+
+  // Show current winners
+  const maleWin   = currentSettings.maleWinner;
+  const femaleWin = currentSettings.femaleWinner;
+  const maleNm    = maleWin   ? (allParticipantsData.find(p=>p.id===maleWin)?.name   || 'Unknown') : 'Not selected';
+  const femaleNm  = femaleWin ? (allParticipantsData.find(p=>p.id===femaleWin)?.name || 'Unknown') : 'Not selected';
+
+  document.getElementById('current-male-winner').innerHTML   = `Current winner: <strong style="color:var(--secondary)">${escHtml(maleNm)}</strong>`;
+  document.getElementById('current-female-winner').innerHTML = `Current winner: <strong style="color:var(--secondary)">${escHtml(femaleNm)}</strong>`;
+
+  if (maleWin)   maleSelect.value   = maleWin;
+  if (femaleWin) femaleSelect.value = femaleWin;
+}
+
+async function setWinner(category) {
+  const sel = document.getElementById(category + '-winner-select');
+  const pid = sel.value;
+  if (!pid) { showToast('Select a Participant', 'Please choose a winner from the dropdown.', 'warning'); return; }
+  const name = allParticipantsData.find(p=>p.id===pid)?.name || 'Unknown';
+  const key  = category === 'male' ? 'maleWinner' : 'femaleWinner';
+  try {
+    await db.collection('settings').doc('event').set({ [key]: pid }, { merge: true });
+    currentSettings[key] = pid;
+    showToast('Winner Set! 🏆', `${name} is now the ${category === 'male' ? 'කුමාරා' : 'කුමරිය'}!`, 'success');
+    renderWinnersPanel();
+  } catch(e) {
+    showToast('Error', 'Failed to set winner.', 'error');
+  }
+}
+
+// ── Delete Participant ────────────────────────────────────────
+function confirmDelete(id, name) {
+  pendingDeleteId = id;
+  document.getElementById('delete-modal-msg').textContent =
+    `Are you sure you want to remove "${name}"? Their votes will also be deleted.`;
+  document.getElementById('delete-modal').classList.add('open');
+  document.getElementById('confirm-delete-btn').onclick = () => deleteParticipant(id);
+}
+function closeDeleteModal() {
+  document.getElementById('delete-modal').classList.remove('open');
+  pendingDeleteId = null;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('delete-modal')?.addEventListener('click', e => {
+    if (e.target === document.getElementById('delete-modal')) closeDeleteModal();
+  });
+});
+
+async function deleteParticipant(id) {
+  closeDeleteModal();
+  try {
+    const batch = db.batch();
+    batch.delete(db.collection('participants').doc(id));
+    // Delete associated votes
+    const votesSnap = await db.collection('votes').where('participantId','==',id).get();
+    votesSnap.forEach(doc => batch.delete(doc.ref));
+    await batch.commit();
+    showToast('Participant Removed', 'Participant and their votes have been deleted.', 'info');
+    await refreshAll();
+    renderParticipantsTable();
+  } catch(e) {
+    showToast('Error', 'Failed to delete participant.', 'error');
+  }
+}
+
+// ── Export CSV ────────────────────────────────────────────────
+function exportCSV(type) {
+  let headers, rows;
+  const nameMap = {};
+  allParticipantsData.forEach(p => nameMap[p.id] = p.name);
+
+  if (type === 'participants') {
+    headers = ['Name','Email','Category','Department','Votes','Registered'];
+    rows    = allParticipantsData.map(p => [
+      p.name, p.email, p.category, p.dept||'', p.voteCount||0,
+      p.createdAt?.toDate?.().toLocaleDateString() || ''
+    ]);
+  } else if (type === 'users') {
+    headers = ['Name','Email','Role','Voted Male','Voted Female','Joined'];
+    const voteMap = {};
+    allVotesData.forEach(v => {
+      if (!voteMap[v.voterId]) voteMap[v.voterId] = {};
+      voteMap[v.voterId][v.category] = v.participantId;
+    });
+    rows = allUsersData.map(u => [
+      u.name||'', u.email||'',
+      u.isAdmin ? 'Admin' : 'User',
+      voteMap[u.id]?.male   ? (nameMap[voteMap[u.id].male]   || 'Unknown') : '',
+      voteMap[u.id]?.female ? (nameMap[voteMap[u.id].female] || 'Unknown') : '',
+      u.createdAt?.toDate?.().toLocaleDateString() || ''
+    ]);
+  } else if (type === 'votes') {
+    headers = ['Voter Email','Category','Voted For','Time'];
+    rows    = allVotesData.map(v => [
+      v.voterEmail||'', v.category,
+      nameMap[v.participantId] || 'Unknown',
+      v.createdAt?.toDate?.().toLocaleString() || ''
+    ]);
+  }
+
+  const csvContent = [headers, ...rows]
+    .map(row => row.map(val => `"${String(val).replace(/"/g,'""')}"`).join(','))
+    .join('\n');
+
+  const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `ipay-avurudu-26-${type}-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported!', `${type} data exported as CSV.`, 'success');
+}
+</script>
+</body>
+</html>

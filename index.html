@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>iPay අවුරුදු 26 — Avurudu King & Queen</title>
+  <meta name="description" content="iPay Avurudu 26 — Vote for your Avurudu Kumaraya & Kumariya!"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- Stars Background -->
+<div class="stars-bg" aria-hidden="true"></div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Loading iPay Avurudu…</div>
+</div>
+
+<!-- ── Navigation ─────────────────────────────────────────── -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo">🏆</div>
+    <div>
+      <div class="nav-title-en">iPay Avurudu 26</div>
+      <div class="nav-title-si">අවුරුදු 26</div>
+    </div>
+  </a>
+
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html" class="nav-link active">🏠 Home</a></li>
+    <li><a href="participants.html" class="nav-link">👥 Participants</a></li>
+    <li><a href="winners.html" class="nav-link">🏆 Winners</a></li>
+    <li><a href="register-participant.html" class="nav-link">📝 Register</a></li>
+    <li><a href="admin.html" class="nav-link admin-only-link hidden">⚙️ Admin</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <button class="dark-toggle" aria-label="Toggle dark mode">☀️</button>
+    <a href="login.html" class="btn btn-primary btn-sm nav-login-btn">Login</a>
+    <div class="nav-user-widget hidden" style="position:relative">
+      <div class="nav-avatar" tabindex="0" role="button" aria-label="User menu">
+        <span class="nav-avatar-letter">U</span>
+        <div class="user-dropdown" role="menu">
+          <div style="padding:8px 12px 4px;font-size:0.78rem;color:var(--text-muted);">
+            Signed in as<br><strong class="nav-user-name" style="color:var(--text)"></strong>
+          </div>
+          <hr/>
+          <a href="register-participant.html" role="menuitem"><i class="fa fa-user-plus"></i> Register as Participant</a>
+          <a href="admin.html" role="menuitem" class="admin-only-link hidden"><i class="fa fa-gauge"></i> Admin Panel</a>
+          <a href="#" onclick="logout();return false;" role="menuitem"><i class="fa fa-right-from-bracket"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── Hero Section ───────────────────────────────────────── -->
+<section class="hero" id="hero">
+  <div class="hero-bg-pattern" aria-hidden="true"></div>
+
+  <!-- Decorative Lanterns -->
+  <div class="hero-lantern lantern-1" aria-hidden="true">🏮</div>
+  <div class="hero-lantern lantern-2" aria-hidden="true">🌸</div>
+  <div class="hero-lantern lantern-3" aria-hidden="true">🌺</div>
+  <div class="hero-lantern lantern-4" aria-hidden="true">🏮</div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot" aria-hidden="true"></span>
+      Event is Live — Vote Now!
+    </div>
+
+    <h1 class="hero-title-si">iPay අවුරුදු 26</h1>
+    <p class="hero-title-en">Avurudu Kumaraya &amp; Kumariya</p>
+    <p class="hero-company">✨ iPay Internal Event 2026 ✨</p>
+
+    <div class="hero-actions">
+      <a href="participants.html" class="btn btn-primary btn-lg">
+        🗳️ Vote Now
+      </a>
+      <a href="register-participant.html" class="btn btn-outline btn-lg">
+        📝 Register as Participant
+      </a>
+    </div>
+
+    <!-- Countdown -->
+    <div class="countdown" aria-label="Event countdown timer">
+      <div class="countdown-item">
+        <div class="countdown-value" id="cd-days">00</div>
+        <div class="countdown-label">Days</div>
+      </div>
+      <div class="countdown-sep" aria-hidden="true">:</div>
+      <div class="countdown-item">
+        <div class="countdown-value" id="cd-hours">00</div>
+        <div class="countdown-label">Hours</div>
+      </div>
+      <div class="countdown-sep" aria-hidden="true">:</div>
+      <div class="countdown-item">
+        <div class="countdown-value" id="cd-mins">00</div>
+        <div class="countdown-label">Minutes</div>
+      </div>
+      <div class="countdown-sep" aria-hidden="true">:</div>
+      <div class="countdown-item">
+        <div class="countdown-value" id="cd-secs">00</div>
+        <div class="countdown-label">Seconds</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div style="position:absolute;bottom:32px;left:50%;transform:translateX(-50%);animation:float 2s ease-in-out infinite;font-size:1.4rem;opacity:0.5;" aria-hidden="true">⬇️</div>
+</section>
+
+<!-- ── Stats Strip ─────────────────────────────────────────── -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-value" id="stat-participants">—</div>
+        <div class="stat-label">👥 Total Participants</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="stat-votes">—</div>
+        <div class="stat-label">🗳️ Total Votes</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="stat-male">—</div>
+        <div class="stat-label">♂ කුමාරා Participants</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="stat-female">—</div>
+        <div class="stat-label">♀ කුමරිය Participants</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Categories ─────────────────────────────────────────── -->
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">🌸 Event Categories</div>
+      <h2 class="section-title gradient-text">Vote for Your Favorites</h2>
+      <p class="section-subtitle">Cast your vote in both categories and help crown our iPay Avurudu royalty!</p>
+    </div>
+    <div class="category-cards">
+      <a href="participants.html?filter=male" class="category-card category-male" role="button">
+        <div class="category-icon">👑</div>
+        <div class="category-title-si">අවුරුදු කුමාරා</div>
+        <div class="category-title-en">Avurudu Kumaraya — Male Category</div>
+        <div class="category-count" id="cat-male-count">Loading…</div>
+        <div class="btn btn-ghost btn-sm" style="margin-top:8px">View &amp; Vote →</div>
+      </a>
+      <a href="participants.html?filter=female" class="category-card category-female" role="button">
+        <div class="category-icon">👸</div>
+        <div class="category-title-si">අවුරුදු කුමරිය</div>
+        <div class="category-title-en">Avurudu Kumariya — Female Category</div>
+        <div class="category-count" id="cat-female-count">Loading…</div>
+        <div class="btn btn-ghost btn-sm" style="margin-top:8px">View &amp; Vote →</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Top Participants Preview ───────────────────────────── -->
+<section class="section" id="top-participants" style="padding-top:0">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">🔥 Top Ranked</div>
+      <h2 class="section-title">Leading Participants</h2>
+      <p class="section-subtitle">See who's leading the race. Will your favorite win the crown?</p>
+    </div>
+    <div class="participants-grid" id="top-grid">
+      <!-- Populated by JS -->
+      <div class="empty-state"><div class="spinner"></div></div>
+    </div>
+    <div class="text-center mt-4">
+      <a href="participants.html" class="btn btn-gold btn-lg">🗳️ See All &amp; Vote</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Leaderboard ─────────────────────────────────────────── -->
+<section class="section" style="background:linear-gradient(135deg,rgba(255,215,0,0.03),rgba(255,140,0,0.02));border-top:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">📊 Live Rankings</div>
+      <h2 class="section-title">Leaderboard</h2>
+    </div>
+    <div class="leaderboard-grid" id="leaderboard">
+      <!-- Male -->
+      <div class="leaderboard-card">
+        <div class="leaderboard-header">
+          👑 <span class="si">අවුරුදු කුමාරා</span> — Top Males
+        </div>
+        <div class="leaderboard-list" id="lb-male">
+          <div style="text-align:center;padding:24px;color:var(--text-muted)"><div class="spinner spinner-sm" style="margin:0 auto"></div></div>
+        </div>
+      </div>
+      <!-- Female -->
+      <div class="leaderboard-card">
+        <div class="leaderboard-header">
+          👸 <span class="si">අවුරුදු කුමරිය</span> — Top Females
+        </div>
+        <div class="leaderboard-list" id="lb-female">
+          <div style="text-align:center;padding:24px;color:var(--text-muted)"><div class="spinner spinner-sm" style="margin:0 auto"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ─────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">📋 How It Works</div>
+      <h2 class="section-title">Simple &amp; Fun</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;">
+      <div class="card" style="padding:32px;text-align:center;">
+        <div style="font-size:3rem;margin-bottom:16px;">📝</div>
+        <h3 style="font-weight:700;margin-bottom:10px;color:var(--secondary)">1. Create Account</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7;">Sign up with your iPay email to participate in the event.</p>
+      </div>
+      <div class="card" style="padding:32px;text-align:center;">
+        <div style="font-size:3rem;margin-bottom:16px;">👤</div>
+        <h3 style="font-weight:700;margin-bottom:10px;color:var(--secondary)">2. Register (Optional)</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7;">Want to compete? Register as a contestant in Male or Female category.</p>
+      </div>
+      <div class="card" style="padding:32px;text-align:center;">
+        <div style="font-size:3rem;margin-bottom:16px;">🗳️</div>
+        <h3 style="font-weight:700;margin-bottom:10px;color:var(--secondary)">3. Vote</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7;">Vote once for کுமாரා and once for කුමරිය. Choose wisely!</p>
+      </div>
+      <div class="card" style="padding:32px;text-align:center;">
+        <div style="font-size:3rem;margin-bottom:16px;">🏆</div>
+        <h3 style="font-weight:700;margin-bottom:10px;color:var(--secondary)">4. Winner Announced</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7;">The admin crowns the winners and celebrates on the winners page!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ──────────────────────────────────────────────── -->
+<footer style="background:var(--dark-3);border-top:1px solid var(--glass-border);padding:40px 0 24px;">
+  <div class="container" style="text-align:center;display:flex;flex-direction:column;gap:20px;align-items:center;">
+    <div class="nav-brand" style="justify-content:center;">
+      <div class="nav-logo">🏆</div>
+      <div>
+        <div class="nav-title-en">iPay Avurudu 26</div>
+        <div class="nav-title-si">අවුරුදු 26</div>
+      </div>
+    </div>
+    <nav style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center;">
+      <a href="participants.html" style="color:var(--text-muted);font-size:0.875rem;transition:color 0.2s" onmouseover="this.style.color='var(--secondary)'" onmouseout="this.style.color='var(--text-muted)'">Participants</a>
+      <a href="winners.html" style="color:var(--text-muted);font-size:0.875rem;transition:color 0.2s" onmouseover="this.style.color='var(--secondary)'" onmouseout="this.style.color='var(--text-muted)'">Winners</a>
+      <a href="register-participant.html" style="color:var(--text-muted);font-size:0.875rem;transition:color 0.2s" onmouseover="this.style.color='var(--secondary)'" onmouseout="this.style.color='var(--text-muted)'">Register</a>
+      <a href="login.html" style="color:var(--text-muted);font-size:0.875rem;transition:color 0.2s" onmouseover="this.style.color='var(--secondary)'" onmouseout="this.style.color='var(--text-muted)'">Login</a>
+    </nav>
+    <p style="color:var(--text-muted);font-size:0.8rem;">© 2026 iPay. Made with ❤️ for iPay Avurudu 26</p>
+  </div>
+</footer>
+
+<!-- Toast container -->
+<div class="toast-container" aria-live="polite"></div>
+
+<!-- ── Firebase SDK ────────────────────────────────────────── -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+// ── Index Page Logic ─────────────────────────────────────────
+let showVoteCountsEnabled = false;
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Countdown
+  startCountdown(
+    EVENT_CONFIG.endDate,
+    document.getElementById('cd-days'),
+    document.getElementById('cd-hours'),
+    document.getElementById('cd-mins'),
+    document.getElementById('cd-secs')
+  );
+
+  // Auth
+  initAuth(() => {
+    hideLoading();
+    loadStats();
+    loadTopParticipants();
+    loadLeaderboard();
+  });
+
+  // If auth takes too long, hide loader anyway
+  setTimeout(hideLoading, 3000);
+});
+
+// ── Load Stats ────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    // Get settings to check vote count visibility
+    const settingsSnap = await db.collection('settings').doc('event').get();
+    showVoteCountsEnabled = settingsSnap.exists ? (settingsSnap.data().showVoteCounts !== false) : true;
+
+    const participantsSnap = await db.collection('participants').get();
+    let total = 0, males = 0, females = 0;
+    participantsSnap.forEach(doc => {
+      total++;
+      const data = doc.data();
+      if (data.category === 'male')   males++;
+      if (data.category === 'female') females++;
+    });
+
+    const votesSnap = await db.collection('votes').get();
+    const totalVotes = votesSnap.size;
+
+    animateNumber(document.getElementById('stat-participants'), total);
+    animateNumber(document.getElementById('stat-votes'), totalVotes);
+    animateNumber(document.getElementById('stat-male'), males);
+    animateNumber(document.getElementById('stat-female'), females);
+
+    document.getElementById('cat-male-count').textContent   = males   + ' Participants';
+    document.getElementById('cat-female-count').textContent = females + ' Participants';
+  } catch(e) {
+    console.error('loadStats:', e);
+  }
+}
+
+function animateNumber(el, target) {
+  if (!el) return;
+  let current = 0;
+  const step  = Math.ceil(target / 30);
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current;
+    if (current >= target) clearInterval(timer);
+  }, 40);
+}
+
+// ── Load Top 6 Participants ───────────────────────────────────
+async function loadTopParticipants() {
+  const grid = document.getElementById('top-grid');
+  if (!grid) return;
+  try {
+    const snap = await db.collection('participants')
+      .orderBy('voteCount', 'desc')
+      .limit(6)
+      .get();
+    if (snap.empty) {
+      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">😔</div><div class="empty-text">No participants yet. Be the first to register!</div></div>`;
+      return;
+    }
+    const docs = [];
+    let maxVotes = 0;
+    snap.forEach(doc => {
+      const d = { id: doc.id, ...doc.data() };
+      if ((d.voteCount||0) > maxVotes) maxVotes = d.voteCount||0;
+      docs.push(d);
+    });
+    docs.forEach(d => d.maxVotes = maxVotes);
+
+    let html = '';
+    docs.forEach((p, i) => {
+      html += buildParticipantCard(p, i + 1, showVoteCountsEnabled, userVotes[p.category]);
+    });
+    grid.innerHTML = html;
+  } catch(e) {
+    console.error('loadTopParticipants:', e);
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Failed to load participants.</div></div>`;
+  }
+}
+
+// ── Load Leaderboard ─────────────────────────────────────────
+async function loadLeaderboard() {
+  const categories = [
+    { key: 'male',   elId: 'lb-male' },
+    { key: 'female', elId: 'lb-female' }
+  ];
+  for (const cat of categories) {
+    const el = document.getElementById(cat.elId);
+    if (!el) continue;
+    try {
+      const snap = await db.collection('participants')
+        .where('category', '==', cat.key)
+        .orderBy('voteCount', 'desc')
+        .limit(5)
+        .get();
+      if (snap.empty) {
+        el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted)">No participants yet</div>`;
+        continue;
+      }
+      let html = '';
+      let rank = 1;
+      const maxV = snap.docs[0]?.data().voteCount || 1;
+      snap.forEach(doc => {
+        const d = doc.data();
+        const vC  = d.voteCount || 0;
+        const pct = Math.round((vC / maxV) * 100);
+        const imgSrc = d.photoURL
+          ? escHtml(d.photoURL)
+          : `https://ui-avatars.com/api/?name=${encodeURIComponent(d.name)}&background=FF8C00&color=fff&size=80`;
+        const rankColors = ['background:rgba(255,215,0,0.8);color:#222','background:rgba(192,192,192,0.8);color:#222','background:rgba(205,127,50,0.8);color:#fff'];
+        const rankStyle  = rankColors[rank-1] || 'background:rgba(255,255,255,0.08);color:var(--text-muted)';
+        html += `
+          <div class="leaderboard-item">
+            <div class="lb-rank" style="${rankStyle}">${rank <= 3 ? ['🥇','🥈','🥉'][rank-1] : '#'+rank}</div>
+            <img class="lb-avatar" src="${imgSrc}" alt="${escHtml(d.name)}" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(d.name)}&background=FF8C00&color=fff&size=80'">
+            <div class="lb-info">
+              <div class="lb-name">${escHtml(d.name)}</div>
+              <div class="lb-votes">${showVoteCountsEnabled ? fmtNum(vC) + ' votes' : '—'}</div>
+            </div>
+            ${showVoteCountsEnabled ? `<div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%"></div></div>` : ''}
+          </div>`;
+        rank++;
+      });
+      el.innerHTML = html;
+    } catch(e) {
+      console.error('loadLeaderboard:', e);
+      el.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted)">Failed to load</div>`;
+    }
+  }
+}
+</script>
+
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyDoH-CuYMpUTgY-baOn23AWQI6iwKwIxv4",
+    authDomain: "ipayavurudu2026.firebaseapp.com",
+    projectId: "ipayavurudu2026",
+    storageBucket: "ipayavurudu2026.firebasestorage.app",
+    messagingSenderId: "1051999380328",
+    appId: "1:1051999380328:web:ae5243eab5e5c681f16cdd",
+    measurementId: "G-L3D7N9LKW9"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+
+</body>
+</html>

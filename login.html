@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — iPay අවුරුදු 26</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<div class="stars-bg" aria-hidden="true"></div>
+<div class="loading-overlay hidden" id="loading-overlay"><div class="spinner"></div></div>
+
+<!-- ── Navigation ────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo">🏆</div>
+    <div>
+      <div class="nav-title-en">iPay Avurudu 26</div>
+      <div class="nav-title-si">අවුරුදු 26</div>
+    </div>
+  </a>
+  <div class="nav-actions">
+    <button class="dark-toggle">☀️</button>
+  </div>
+</nav>
+
+<!-- ── Login Form ─────────────────────────────────────────── -->
+<main class="auth-page">
+  <div class="auth-card page-enter">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🔐</div>
+      <h1 class="auth-title">Welcome Back!</h1>
+      <p class="auth-subtitle">Sign in to vote for your favorite Avurudu royalty</p>
+    </div>
+
+    <form class="auth-form" id="login-form" novalidate>
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address <span>*</span></label>
+        <div class="input-group">
+          <input type="email" id="email" class="form-input" placeholder="you@ipay.lk" autocomplete="email" required/>
+        </div>
+        <div class="form-error hidden" id="email-error"></div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label" for="password">Password <span>*</span></label>
+        <div class="input-group">
+          <input type="password" id="password" class="form-input" placeholder="Your password" autocomplete="current-password" required/>
+          <span class="input-icon-right" id="toggle-pw" title="Show/hide password" role="button" tabindex="0" aria-label="Toggle password visibility">
+            <i class="fa fa-eye"></i>
+          </span>
+        </div>
+        <div class="form-error hidden" id="pw-error"></div>
+      </div>
+
+      <!-- Forgot Password -->
+      <div style="text-align:right;margin-top:-8px;">
+        <a href="#" id="forgot-pw-link" style="font-size:0.82rem;color:var(--primary);">Forgot password?</a>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="login-btn">
+        <i class="fa fa-right-to-bracket"></i> Login
+      </button>
+    </form>
+
+    <div class="divider"></div>
+    <div class="auth-link">
+      Don't have an account? <a href="register.html">Create one here →</a>
+    </div>
+    <div class="auth-link mt-2">
+      <a href="index.html" style="color:var(--text-muted);">← Back to Home</a>
+    </div>
+  </div>
+</main>
+
+<!-- Forgot Password Modal -->
+<div class="modal-overlay" id="forgot-modal" role="dialog" aria-modal="true" aria-labelledby="forgot-title">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="forgot-title">Reset Password</h2>
+      <button class="modal-close" id="close-forgot" aria-label="Close">✕</button>
+    </div>
+    <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:20px;">
+      Enter your email address and we'll send you a link to reset your password.
+    </p>
+    <form id="forgot-form">
+      <div class="form-group">
+        <label class="form-label" for="forgot-email">Email Address</label>
+        <input type="email" id="forgot-email" class="form-input" placeholder="you@ipay.lk" autocomplete="email" required/>
+        <div class="form-error hidden" id="forgot-error"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full mt-2">Send Reset Link</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast-container" aria-live="polite"></div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  // Redirect if already logged in
+  auth.onAuthStateChanged(user => {
+    if (user) window.location.href = 'index.html';
+  });
+
+  // Password toggle
+  const pwInput    = document.getElementById('password');
+  const toggleBtn  = document.getElementById('toggle-pw');
+  toggleBtn.addEventListener('click', togglePassword);
+  toggleBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') togglePassword(); });
+  function togglePassword() {
+    const isText = pwInput.type === 'text';
+    pwInput.type = isText ? 'password' : 'text';
+    toggleBtn.innerHTML = isText ? '<i class="fa fa-eye"></i>' : '<i class="fa fa-eye-slash"></i>';
+  }
+
+  // Login form
+  const loginForm = document.getElementById('login-form');
+  const loginBtn  = document.getElementById('login-btn');
+  loginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    clearErrors();
+    const email = sanitizeText(document.getElementById('email').value.trim(), 255);
+    const pw    = document.getElementById('password').value;
+
+    if (!email) { showFieldError('email-error', 'Email is required.'); return; }
+    if (!isValidEmail(email)) { showFieldError('email-error', 'Please enter a valid email address.'); return; }
+    if (!pw) { showFieldError('pw-error', 'Password is required.'); return; }
+
+    setLoading(loginBtn, true);
+    try {
+      await auth.signInWithEmailAndPassword(email, pw);
+      showToast('Welcome back! 🎉', '', 'success');
+      // Redirect after brief delay
+      const redirect = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
+      setTimeout(() => window.location.href = decodeURIComponent(redirect).replace(/^\/+/, ''), 800);
+    } catch (err) {
+      console.error(err);
+      handleAuthError(err);
+    } finally {
+      setLoading(loginBtn, false);
+    }
+  });
+
+  // Forgot password modal
+  const forgotModal  = document.getElementById('forgot-modal');
+  const forgotLink   = document.getElementById('forgot-pw-link');
+  const closeModal   = document.getElementById('close-forgot');
+  forgotLink.addEventListener('click', e => { e.preventDefault(); forgotModal.classList.add('open'); });
+  closeModal.addEventListener('click', () => forgotModal.classList.remove('open'));
+  forgotModal.addEventListener('click', e => { if (e.target === forgotModal) forgotModal.classList.remove('open'); });
+
+  document.getElementById('forgot-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = sanitizeText(document.getElementById('forgot-email').value.trim(), 255);
+    if (!email || !isValidEmail(email)) {
+      showFieldError('forgot-error', 'Please enter a valid email.');
+      return;
+    }
+    try {
+      await auth.sendPasswordResetEmail(email);
+      showToast('Reset Email Sent', 'Check your inbox for the reset link.', 'success');
+      forgotModal.classList.remove('open');
+    } catch (err) {
+      showFieldError('forgot-error', 'Failed to send reset email. Please check the address.');
+    }
+  });
+});
+
+function showFieldError(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = '⚠ ' + msg; el.classList.remove('hidden'); }
+}
+function clearErrors() {
+  document.querySelectorAll('.form-error').forEach(el => el.classList.add('hidden'));
+}
+function setLoading(btn, loading) {
+  btn.disabled = loading;
+  btn.innerHTML = loading
+    ? '<div class="spinner spinner-sm"></div> Signing in…'
+    : '<i class="fa fa-right-to-bracket"></i> Login';
+}
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+function handleAuthError(err) {
+  const map = {
+    'auth/user-not-found':      'No account found with this email.',
+    'auth/wrong-password':      'Incorrect password. Please try again.',
+    'auth/invalid-credential':  'Invalid email or password.',
+    'auth/too-many-requests':   'Too many attempts. Please try again later.',
+    'auth/user-disabled':       'This account has been disabled.',
+    'auth/network-request-failed': 'Network error. Check your connection.',
+  };
+  const msg = map[err.code] || 'Login failed. Please try again.';
+  showToast('Login Failed', msg, 'error');
+  showFieldError('pw-error', msg);
+}
+</script>
+</body>
+</html>

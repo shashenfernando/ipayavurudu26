@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ──────────────────────────────────────
+    function isAuth()  { return request.auth != null; }
+    function isOwner(uid) { return isAuth() && request.auth.uid == uid; }
+    function isAdmin() {
+      return isAuth() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // ── Users collection ──────────────────────────────────────
+    match /users/{userId} {
+      // Users can read/write their own document; admins can read all
+      allow read:   if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+                    && request.resource.data.keys().hasAll(['name','email','createdAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 2
+                    && request.resource.data.name.size() <= 80
+                    && request.resource.data.email is string;
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ── Participants collection ────────────────────────────────
+    match /participants/{participantId} {
+      // Anyone can read participants
+      allow read: if true;
+      // Only authenticated users can create a participant entry
+      allow create: if isAuth()
+                    && request.resource.data.keys().hasAll(['name','email','category','userId'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 2
+                    && request.resource.data.name.size() <= 80
+                    && (request.resource.data.category == 'male' || request.resource.data.category == 'female')
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.voteCount == 0;
+      // Only admins or the owning user can update
+      allow update: if isAdmin()
+                    || (isOwner(request.resource.data.userId)
+                        && !('voteCount' in request.resource.data.diff(resource.data).affectedKeys()));
+      // Vote count increments are allowed only via batch from voting rules (admin bypass)
+      allow delete: if isAdmin();
+    }
+
+    // ── Votes collection ──────────────────────────────────────
+    match /votes/{voteId} {
+      // Only the voter and admins can read a vote
+      allow read: if isAdmin() || (isAuth() && resource.data.voterId == request.auth.uid);
+      // Authenticated users can create a vote IF:
+      // - they haven't voted for the same category before (enforced by query + batch)
+      allow create: if isAuth()
+                    && request.resource.data.voterId == request.auth.uid
+                    && request.resource.data.voterEmail == request.auth.token.email
+                    && (request.resource.data.category == 'male' || request.resource.data.category == 'female')
+                    && request.resource.data.participantId is string;
+      // Votes cannot be updated or deleted by regular users
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ── Settings (admin-only write, public read) ──────────────
+    match /settings/{doc} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+  }
+}

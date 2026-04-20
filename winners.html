@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Winners — iPay අවුරුදු 26</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .no-winners-msg {
+      text-align:center;
+      padding:80px 24px;
+      max-width:500px;
+      margin:0 auto;
+    }
+    .no-winners-msg .icon { font-size:5rem; margin-bottom:20px; opacity:0.5; }
+    .no-winners-msg h2 { font-size:1.5rem; font-weight:700; margin-bottom:12px; }
+    .no-winners-msg p  { color:var(--text-muted); font-size:0.95rem; line-height:1.7; }
+
+    /* Floating petals decoration */
+    .petal {
+      position:fixed;
+      font-size:1.4rem;
+      pointer-events:none;
+      z-index:9980;
+      animation: petal-fall linear infinite;
+      opacity:0.7;
+    }
+    @keyframes petal-fall {
+      0%   { transform: translateY(-80px) rotate(0deg); opacity:0.8; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+    }
+
+    /* Crown animation floating above photo */
+    .winner-crown-float {
+      display:flex;
+      justify-content:center;
+      font-size:3.5rem;
+      margin-bottom:-20px;
+      position:relative;
+      z-index:2;
+      animation: crown-float 2s ease-in-out infinite alternate;
+    }
+    @keyframes crown-float {
+      from { transform:translateY(0) scale(1); }
+      to   { transform:translateY(-10px) scale(1.1); }
+    }
+
+    .vote-tally-row {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:0.875rem;
+      color:var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+<div class="stars-bg" aria-hidden="true"></div>
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Preparing the announcement…</div>
+</div>
+
+<!-- ── Navigation ────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo">🏆</div>
+    <div>
+      <div class="nav-title-en">iPay Avurudu 26</div>
+      <div class="nav-title-si">අවුරුදු 26</div>
+    </div>
+  </a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html" class="nav-link">🏠 Home</a></li>
+    <li><a href="participants.html" class="nav-link">👥 Participants</a></li>
+    <li><a href="winners.html" class="nav-link active">🏆 Winners</a></li>
+    <li><a href="admin.html" class="nav-link admin-only-link hidden">⚙️ Admin</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="dark-toggle">☀️</button>
+    <a href="login.html" class="btn btn-primary btn-sm nav-login-btn">Login</a>
+    <div class="nav-user-widget hidden" style="position:relative">
+      <div class="nav-avatar" tabindex="0" role="button">
+        <span class="nav-avatar-letter">U</span>
+        <div class="user-dropdown" role="menu">
+          <div style="padding:8px 12px 4px;font-size:0.78rem;color:var(--text-muted);">
+            Signed in as<br><strong class="nav-user-name" style="color:var(--text)"></strong>
+          </div>
+          <hr/>
+          <a href="admin.html" role="menuitem" class="admin-only-link hidden"><i class="fa fa-gauge"></i> Admin Panel</a>
+          <a href="#" onclick="logout();return false;" role="menuitem"><i class="fa fa-right-from-bracket"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ── Winners Content ─────────────────────────────────────── -->
+<div class="winners-page page-wrapper">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="winners-hero" id="winners-hero" style="display:none;">
+      <div class="section-tag" style="margin:0 auto 20px;display:inline-flex;">🎊 Official Announcement</div>
+      <h1 class="winners-title">iPay Avurudu 26 Winners!</h1>
+      <p style="font-family:'Noto Serif Sinhala',serif;font-size:1.3rem;color:var(--primary-light);margin-bottom:8px;">
+        අවුරුදු රාජ සභාව
+      </p>
+      <p style="color:var(--text-muted);font-size:0.95rem;margin-bottom:32px;">
+        Congratulations to our beloved Avurudu royalty! 🎉
+      </p>
+      <button class="btn btn-gold btn-lg" onclick="triggerConfetti()" aria-label="Celebrate with confetti">
+        🎊 Celebrate! Throw Confetti
+      </button>
+    </div>
+
+    <!-- No winners yet -->
+    <div class="no-winners-msg" id="no-winners-msg" style="display:none;">
+      <div class="icon">⏳</div>
+      <h2>Winners Not Yet Announced</h2>
+      <p>The admin will announce the winner soon. Keep voting and stay tuned for the big reveal!</p>
+      <div class="mt-3" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+        <a href="participants.html" class="btn btn-primary">🗳️ Vote Now</a>
+        <a href="index.html" class="btn btn-ghost">← Back to Home</a>
+      </div>
+    </div>
+
+    <!-- Winners Showcase -->
+    <div id="winners-showcase" style="display:none;">
+      <div class="winners-grid">
+
+        <!-- Male Winner -->
+        <div class="winner-showcase" id="male-showcase">
+          <div class="winner-crown-float">👑</div>
+          <div class="winner-photo-wrap" id="male-photo-wrap">
+            <!-- populated by JS -->
+          </div>
+          <div>
+            <div class="winner-label">🏆 අවුරුදු කුමාරා 2026</div>
+            <div class="winner-name" id="male-winner-name">—</div>
+            <div class="winner-stars">⭐ ⭐ ⭐ ⭐ ⭐</div>
+            <div class="vote-tally-row" style="justify-content:center;margin-top:8px;">
+              <span id="male-winner-votes" style="color:var(--secondary);font-weight:600;"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider crown -->
+        <div style="display:none;" id="crown-divider"><!-- only visible on single-column -->
+          <div style="font-size:3rem;text-align:center;opacity:0.4;">✦</div>
+        </div>
+
+        <!-- Female Winner -->
+        <div class="winner-showcase" id="female-showcase">
+          <div class="winner-crown-float">👸</div>
+          <div class="winner-photo-wrap" id="female-photo-wrap">
+            <!-- populated by JS -->
+          </div>
+          <div>
+            <div class="winner-label">🏆 අවුරුදු කුමරිය 2026</div>
+            <div class="winner-name" id="female-winner-name">—</div>
+            <div class="winner-stars">⭐ ⭐ ⭐ ⭐ ⭐</div>
+            <div class="vote-tally-row" style="justify-content:center;margin-top:8px;">
+              <span id="female-winner-votes" style="color:var(--secondary);font-weight:600;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Congratulations banner -->
+      <div style="margin-top:64px;background:linear-gradient(135deg,rgba(255,215,0,0.08),rgba(255,140,0,0.05));border:1px solid rgba(255,215,0,0.2);border-radius:var(--radius-xl);padding:48px;text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:16px;">🎊 🏮 🌸 🏮 🎊</div>
+        <h2 style="font-family:'Noto Serif Sinhala',serif;font-size:1.8rem;font-weight:800;margin-bottom:12px;background:linear-gradient(135deg,var(--secondary),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+          සුභ අලුත් අවුරුද්දක් වේවා!
+        </h2>
+        <p style="color:var(--text-muted);font-size:1rem;max-width:500px;margin:0 auto;">
+          Happy Sinhala &amp; Tamil New Year from the entire iPay family! May this new year bring joy, prosperity, and happiness to all.
+        </p>
+        <div style="margin-top:24px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+          <a href="participants.html" class="btn btn-ghost">👥 View All Participants</a>
+          <a href="index.html" class="btn btn-gold">🏠 Back to Home</a>
+          <button class="btn btn-primary" onclick="triggerConfetti()">🎊 Celebrate Again!</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Floating petals container -->
+<div id="petals-container" aria-hidden="true"></div>
+
+<div class="toast-container" aria-live="polite"></div>
+
+<!-- canvas-confetti CDN -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+let confettiInstance = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  initAuth(() => {});
+  loadWinnersData();
+  setTimeout(hideLoading, 3000);
+
+  // Real-time listener for settings (winner changes)
+  db.collection('settings').doc('event').onSnapshot(snap => {
+    if (snap.exists) displayWinners(snap.data());
+  }, () => {});
+});
+
+async function loadWinnersData() {
+  try {
+    const snap = await db.collection('settings').doc('event').get();
+    if (snap.exists) {
+      displayWinners(snap.data());
+    } else {
+      showNoWinners();
+    }
+  } catch(e) {
+    console.error(e);
+    showNoWinners();
+  } finally {
+    hideLoading();
+  }
+}
+
+async function displayWinners(settings) {
+  const maleId   = settings.maleWinner;
+  const femaleId = settings.femaleWinner;
+
+  if (!maleId && !femaleId) {
+    showNoWinners();
+    return;
+  }
+
+  document.getElementById('no-winners-msg').style.display = 'none';
+  document.getElementById('winners-hero').style.display   = 'block';
+  document.getElementById('winners-showcase').style.display = 'block';
+
+  if (maleId) {
+    const snap = await db.collection('participants').doc(maleId).get().catch(() => null);
+    if (snap?.exists) {
+      const d = snap.data();
+      renderWinner('male', d);
+      // Auto confetti when winners are shown
+      setTimeout(triggerConfetti, 800);
+    }
+  } else {
+    renderNoWinner('male');
+  }
+
+  if (femaleId) {
+    const snap = await db.collection('participants').doc(femaleId).get().catch(() => null);
+    if (snap?.exists) {
+      renderWinner('female', snap.data());
+    }
+  } else {
+    renderNoWinner('female');
+  }
+
+  // Floating petals after a moment
+  setTimeout(startPetals, 600);
+}
+
+function renderWinner(category, data) {
+  const nameEl  = document.getElementById(category + '-winner-name');
+  const votesEl = document.getElementById(category + '-winner-votes');
+  const wrapEl  = document.getElementById(category + '-photo-wrap');
+  if (nameEl) nameEl.textContent = data.name || 'Unknown';
+  if (votesEl) votesEl.textContent = `🗳️ ${data.voteCount || 0} votes`;
+
+  const imgSrc = data.photoURL
+    ? escHtml(data.photoURL)
+    : `https://ui-avatars.com/api/?name=${encodeURIComponent(data.name)}&background=FF8C00&color=fff&size=300`;
+
+  if (wrapEl) {
+    wrapEl.innerHTML = `
+      <img class="winner-photo"
+           src="${imgSrc}"
+           alt="${escHtml(data.name)}"
+           loading="lazy"
+           onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(data.name)}&background=FF8C00&color=fff&size=300'"/>
+      <div class="winner-badge-wrap">${category === 'male' ? '👑' : '👸'}</div>
+    `;
+  }
+}
+
+function renderNoWinner(category) {
+  const nameEl  = document.getElementById(category + '-winner-name');
+  const wrapEl  = document.getElementById(category + '-photo-wrap');
+  if (nameEl) nameEl.textContent = 'To Be Announced';
+  if (wrapEl) {
+    wrapEl.innerHTML = `
+      <div class="no-winner-placeholder">
+        <div class="icon">🤫</div>
+        <div>Coming Soon…</div>
+      </div>`;
+  }
+}
+
+function showNoWinners() {
+  document.getElementById('no-winners-msg').style.display  = 'block';
+  document.getElementById('winners-hero').style.display    = 'none';
+  document.getElementById('winners-showcase').style.display= 'none';
+}
+
+// ── Confetti ────────────────────────────────────────────────
+function triggerConfetti() {
+  if (typeof confetti === 'undefined') return;
+
+  // Colors inspired by Avurudu / Sri Lanka
+  const colors = ['#FFD700','#FF8C00','#DC143C','#FFFFFF','#FF6B35','#7C3AED','#22C55E'];
+
+  // Left cannon
+  confetti({
+    particleCount: 120,
+    angle:  60,
+    spread: 55,
+    origin: { x: 0, y: 0.7 },
+    colors: colors,
+  });
+  // Right cannon
+  setTimeout(() => confetti({
+    particleCount: 120,
+    angle:  120,
+    spread: 55,
+    origin: { x: 1, y: 0.7 },
+    colors: colors,
+  }), 200);
+  // Center burst
+  setTimeout(() => confetti({
+    particleCount: 80,
+    spread: 360,
+    startVelocity: 25,
+    origin: { x: 0.5, y: 0.35 },
+    colors: colors,
+    ticks: 200,
+  }), 400);
+  // Star shapes
+  setTimeout(() => confetti({
+    particleCount: 60,
+    spread: 360,
+    origin: { x: 0.5, y: 0.5 },
+    shapes: ['star'],
+    colors: ['#FFD700','#FF8C00'],
+    scalar: 1.4,
+  }), 600);
+}
+
+// ── Floating Flower Petals ───────────────────────────────────
+function startPetals() {
+  const container = document.getElementById('petals-container');
+  const petals    = ['🌸','🌺','🌼','🌻','✨','🌹'];
+  let count = 0;
+
+  const addPetal = () => {
+    if (count > 40) return;
+    count++;
+    const el = document.createElement('div');
+    el.className   = 'petal';
+    el.textContent = petals[Math.floor(Math.random() * petals.length)];
+    const size = Math.random() * 1.2 + 0.8;
+    el.style.cssText = `
+      left: ${Math.random() * 100}vw;
+      font-size: ${size}rem;
+      animation-duration: ${Math.random() * 5 + 5}s;
+      animation-delay: ${Math.random() * 3}s;
+    `;
+    container.appendChild(el);
+    el.addEventListener('animationend', () => { el.remove(); count--; });
+  };
+
+  // Initial burst
+  for (let i = 0; i < 15; i++) setTimeout(addPetal, i * 150);
+  // Keep adding
+  setInterval(addPetal, 800);
+}
+</script>
+</body>
+</html>

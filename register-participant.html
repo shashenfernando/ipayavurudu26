@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register as Participant — iPay අවුරුදු 26</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<div class="stars-bg" aria-hidden="true"></div>
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Loading…</div>
+</div>
+
+<!-- ── Navigation ────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo">🏆</div>
+    <div>
+      <div class="nav-title-en">iPay Avurudu 26</div>
+      <div class="nav-title-si">අවුරුදු 26</div>
+    </div>
+  </a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html" class="nav-link">🏠 Home</a></li>
+    <li><a href="participants.html" class="nav-link">👥 Participants</a></li>
+    <li><a href="winners.html" class="nav-link">🏆 Winners</a></li>
+    <li><a href="register-participant.html" class="nav-link active">📝 Register</a></li>
+    <li><a href="admin.html" class="nav-link admin-only-link hidden">⚙️ Admin</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="dark-toggle">☀️</button>
+    <a href="login.html" class="btn btn-primary btn-sm nav-login-btn">Login</a>
+    <div class="nav-user-widget hidden" style="position:relative">
+      <div class="nav-avatar" tabindex="0" role="button">
+        <span class="nav-avatar-letter">U</span>
+        <div class="user-dropdown" role="menu">
+          <div style="padding:8px 12px 4px;font-size:0.78rem;color:var(--text-muted);">
+            Signed in as<br><strong class="nav-user-name" style="color:var(--text)"></strong>
+          </div>
+          <hr/>
+          <a href="admin.html" role="menuitem" class="admin-only-link hidden"><i class="fa fa-gauge"></i> Admin Panel</a>
+          <a href="#" onclick="logout();return false;" role="menuitem"><i class="fa fa-right-from-bracket"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ── Register Participant Form ─────────────────────────── -->
+<div class="page-wrapper">
+  <div class="container container-md" style="padding-top:48px;padding-bottom:80px;">
+
+    <!-- Not logged in banner -->
+    <div id="not-logged-in" class="hidden" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:32px;">
+      <div style="font-size:2rem;margin-bottom:12px;">🔐</div>
+      <div style="font-weight:600;font-size:1rem;margin-bottom:8px;">Login Required</div>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:20px;">You must be logged in to register as a participant.</p>
+      <a href="login.html?redirect=register-participant.html" class="btn btn-primary">Login / Create Account</a>
+    </div>
+
+    <!-- Already registered banner -->
+    <div id="already-registered" class="hidden" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius-lg);padding:40px;text-align:center;margin-bottom:32px;">
+      <div style="font-size:3rem;margin-bottom:12px;">✅</div>
+      <div style="font-weight:700;font-size:1.2rem;margin-bottom:8px; color:var(--success);">You're already registered!</div>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:20px;">You've already registered as a participant in this event.</p>
+      <a href="participants.html" class="btn btn-success">View All Participants</a>
+    </div>
+
+    <!-- Registration Form -->
+    <div id="registration-form-wrap" class="page-enter">
+      <div class="section-header" style="text-align:left;margin-bottom:32px;">
+        <div class="section-tag">📝 Join the Competition</div>
+        <h1 class="section-title gradient-text">Register as a Participant</h1>
+        <p class="section-subtitle" style="text-align:left;">Enter your details to compete for the 2026 iPay Avurudu crown!</p>
+      </div>
+
+      <div class="reg-form-grid" id="form-grid">
+
+        <!-- Photo Upload -->
+        <div>
+          <div class="form-label" style="margin-bottom:12px;">Profile Photo <span style="color:var(--accent)">*</span></div>
+          <div class="img-upload-area" id="upload-area" role="button" tabindex="0" aria-label="Click to upload profile photo">
+            <img id="photo-preview" class="img-preview" alt="Photo preview"/>
+            <div id="upload-placeholder">
+              <div class="upload-icon">📸</div>
+              <div class="upload-text">
+                <span>Click to upload</span> or drag & drop<br/>
+                <small>JPG, PNG, WebP — Max 5MB</small>
+              </div>
+            </div>
+            <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" aria-label="Upload profile photo"/>
+          </div>
+          <div class="form-error hidden" id="photo-error"></div>
+
+          <!-- Preview card -->
+          <div id="preview-card" class="participant-card hidden" style="margin-top:20px;">
+            <div class="card-img-wrap" id="prev-img-wrap">
+              <img id="prev-photo" src="" alt="Preview" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"/>
+              <span class="card-badge badge-male" id="prev-badge">♂ Male</span>
+            </div>
+            <div class="card-body">
+              <div class="card-name" id="prev-name">Your Name</div>
+              <div class="card-category" id="prev-category">👑 අවුරුදු කුමාරා</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fields -->
+        <form id="participant-form" novalidate style="display:flex;flex-direction:column;gap:20px;">
+          <div class="form-group">
+            <label class="form-label" for="p-name">Full Name <span>*</span></label>
+            <input type="text" id="p-name" class="form-input" placeholder="Your full name" maxlength="80" required/>
+            <div class="form-error hidden" id="p-name-error"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="p-email">Email Address <span>*</span></label>
+            <input type="email" id="p-email" class="form-input" placeholder="you@ipay.lk" maxlength="255" required/>
+            <div class="form-error hidden" id="p-email-error"></div>
+            <div class="form-helper">This will be used to identify your entry.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="p-category">Category <span>*</span></label>
+            <select id="p-category" class="form-select" required>
+              <option value="">— Select Category —</option>
+              <option value="male">👑 Male — අවුරුදු කුමාරා</option>
+              <option value="female">👸 Female — අවුරුදු කුමරිය</option>
+            </select>
+            <div class="form-error hidden" id="p-cat-error"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="p-dept">Department (Optional)</label>
+            <input type="text" id="p-dept" class="form-input" placeholder="e.g. Engineering, Finance…" maxlength="80"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="p-bio">Short Bio (Optional)</label>
+            <textarea id="p-bio" class="form-textarea" placeholder="Tell your colleagues a little about yourself… (max 300 characters)" maxlength="300" rows="3"></textarea>
+            <div style="text-align:right;font-size:0.75rem;color:var(--text-muted);margin-top:4px;" id="bio-count">0 / 300</div>
+          </div>
+
+          <div class="form-error hidden" id="submit-error"></div>
+
+          <!-- Progress bar during upload -->
+          <div id="upload-progress" class="hidden">
+            <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:8px;">Uploading photo… <span id="progress-pct">0%</span></div>
+            <div style="background:var(--glass-border);border-radius:50px;height:6px;overflow:hidden;">
+              <div id="progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:50px;transition:width 0.2s;"></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" id="submit-btn" style="align-self:flex-start;">
+            <i class="fa fa-trophy"></i> Register Now
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-container" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+let selectedFile = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  initAuth(async (user) => {
+    hideLoading();
+    const formWrap = document.getElementById('registration-form-wrap');
+    const notLogin = document.getElementById('not-logged-in');
+    const alrReg   = document.getElementById('already-registered');
+
+    if (!user) {
+      formWrap.classList.add('hidden');
+      notLogin.classList.remove('hidden');
+      return;
+    }
+
+    // Pre-fill email
+    document.getElementById('p-email').value = user.email || '';
+    document.getElementById('p-name').value  = user.displayName || '';
+
+    // Check if already registered
+    const existing = await db.collection('participants')
+      .where('userId', '==', user.uid)
+      .limit(1)
+      .get().catch(() => null);
+    if (existing && !existing.empty) {
+      formWrap.classList.add('hidden');
+      alrReg.classList.remove('hidden');
+    }
+  });
+  setTimeout(hideLoading, 3000);
+
+  // Photo upload
+  const photoInput  = document.getElementById('photo-input');
+  const uploadArea  = document.getElementById('upload-area');
+  const preview     = document.getElementById('photo-preview');
+  const placeholder = document.getElementById('upload-placeholder');
+  const prevCard    = document.getElementById('preview-card');
+  const prevPhoto   = document.getElementById('prev-photo');
+
+  photoInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+  // Drag & Drop
+  uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+  uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    handleFile(e.dataTransfer.files[0]);
+  });
+  uploadArea.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') photoInput.click();
+  });
+
+  function handleFile(file) {
+    if (!file) return;
+    const allowed = ['image/jpeg','image/png','image/webp'];
+    if (!allowed.includes(file.type)) {
+      showFieldError('photo-error', 'Only JPG, PNG, or WebP images are allowed.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showFieldError('photo-error', 'Image must be smaller than 5MB.');
+      return;
+    }
+    document.getElementById('photo-error').classList.add('hidden');
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const src = ev.target.result;
+      preview.src = src;
+      preview.classList.add('visible');
+      placeholder.style.display = 'none';
+      prevPhoto.src = src;
+      prevCard.classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Live preview name & category
+  document.getElementById('p-name').addEventListener('input', e => {
+    document.getElementById('prev-name').textContent = sanitizeText(e.target.value, 80) || 'Your Name';
+  });
+  document.getElementById('p-category').addEventListener('change', e => {
+    const isMale = e.target.value === 'male';
+    document.getElementById('prev-badge').className    = 'card-badge ' + (isMale ? 'badge-male' : 'badge-female');
+    document.getElementById('prev-badge').textContent  = isMale ? '♂ Male' : '♀ Female';
+    document.getElementById('prev-category').textContent = isMale ? '👑 අවුරුදු කුමාරා' : '👸 අවුරුදු කුමරිය';
+  });
+
+  // Bio counter
+  const bioInput = document.getElementById('p-bio');
+  bioInput.addEventListener('input', () => {
+    document.getElementById('bio-count').textContent = bioInput.value.length + ' / 300';
+  });
+
+  // Form submit
+  document.getElementById('participant-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearErrors();
+
+    if (!currentUser) {
+      showToast('Login Required', 'Please log in first.', 'error');
+      return;
+    }
+
+    const name     = sanitizeText(document.getElementById('p-name').value.trim(), 80);
+    const email    = sanitizeText(document.getElementById('p-email').value.trim(), 255);
+    const category = document.getElementById('p-category').value;
+    const dept     = sanitizeText(document.getElementById('p-dept').value.trim(), 80);
+    const bio      = sanitizeText(document.getElementById('p-bio').value.trim(), 300);
+    let valid = true;
+
+    if (!name || name.length < 2) { showFieldError('p-name-error', 'Full name is required.'); valid = false; }
+    if (!email || !isValidEmail(email)) { showFieldError('p-email-error', 'Valid email is required.'); valid = false; }
+    if (!category) { showFieldError('p-cat-error', 'Please select a category.'); valid = false; }
+    if (!selectedFile) { showFieldError('photo-error', 'Please upload a profile photo.'); valid = false; }
+    if (!valid) return;
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner spinner-sm"></div> Registering…';
+
+    try {
+      // Upload photo to Cloudinary
+      let photoURL = '';
+      if (selectedFile) {
+        document.getElementById('upload-progress').classList.remove('hidden');
+
+        photoURL = await new Promise((resolve, reject) => {
+          const formData = new FormData();
+          formData.append('file', selectedFile);
+          formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+          formData.append('folder', 'participants');
+
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`);
+
+          xhr.upload.onprogress = e => {
+            if (e.lengthComputable) {
+              const pct = Math.round((e.loaded / e.total) * 100);
+              document.getElementById('progress-pct').textContent = pct + '%';
+              document.getElementById('progress-bar').style.width = pct + '%';
+            }
+          };
+
+          xhr.onload = () => {
+            if (xhr.status === 200) {
+              const data = JSON.parse(xhr.responseText);
+              resolve(data.secure_url);
+            } else {
+              reject(new Error('Image upload failed. Please try again.'));
+            }
+          };
+          xhr.onerror = () => reject(new Error('Network error during image upload.'));
+          xhr.send(formData);
+        });
+
+        document.getElementById('upload-progress').classList.add('hidden');
+      }
+
+      // Save to Firestore
+      await db.collection('participants').add({
+        name:       name,
+        email:      email,
+        category:   category,
+        dept:       dept,
+        bio:        bio,
+        photoURL:   photoURL,
+        userId:     currentUser.uid,
+        voteCount:  0,
+        createdAt:  firebase.firestore.FieldValue.serverTimestamp(),
+      });
+
+      showToast('Registered! 🎉', `Welcome to the competition, ${name}!`, 'success');
+      setTimeout(() => window.location.href = 'participants.html', 1500);
+    } catch(err) {
+      console.error(err);
+      showFieldError('submit-error', 'Registration failed. Please try again.');
+      showToast('Registration Failed', err.message || 'Please try again.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa fa-trophy"></i> Register Now';
+    }
+  });
+});
+
+function showFieldError(id, msg) {
+  const el = document.getElementById(id);
+  if (el && msg) { el.textContent = '⚠ ' + msg; el.classList.remove('hidden'); }
+}
+function clearErrors() {
+  document.querySelectorAll('.form-error').forEach(el => el.classList.add('hidden'));
+}
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+</script>
+</body>
+</html>

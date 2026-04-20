@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Participants — iPay අවුරුදු 26</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<div class="stars-bg" aria-hidden="true"></div>
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Loading participants…</div>
+</div>
+
+<!-- ── Navigation ────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo">🏆</div>
+    <div>
+      <div class="nav-title-en">iPay Avurudu 26</div>
+      <div class="nav-title-si">අවුරුදු 26</div>
+    </div>
+  </a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html" class="nav-link">🏠 Home</a></li>
+    <li><a href="participants.html" class="nav-link active">👥 Participants</a></li>
+    <li><a href="winners.html" class="nav-link">🏆 Winners</a></li>
+    <li><a href="register-participant.html" class="nav-link">📝 Register</a></li>
+    <li><a href="admin.html" class="nav-link admin-only-link hidden">⚙️ Admin</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="dark-toggle">☀️</button>
+    <a href="login.html" class="btn btn-primary btn-sm nav-login-btn">Login</a>
+    <div class="nav-user-widget hidden" style="position:relative">
+      <div class="nav-avatar" tabindex="0" role="button">
+        <span class="nav-avatar-letter">U</span>
+        <div class="user-dropdown" role="menu">
+          <div style="padding:8px 12px 4px;font-size:0.78rem;color:var(--text-muted);">
+            Signed in as<br><strong class="nav-user-name" style="color:var(--text)"></strong>
+          </div>
+          <hr/>
+          <a href="register-participant.html" role="menuitem"><i class="fa fa-user-plus"></i> Register as Participant</a>
+          <a href="admin.html" role="menuitem" class="admin-only-link hidden"><i class="fa fa-gauge"></i> Admin Panel</a>
+          <a href="#" onclick="logout();return false;" role="menuitem"><i class="fa fa-right-from-bracket"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ── Page Content ───────────────────────────────────────── -->
+<div class="page-wrapper">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="section-header page-enter" style="padding-top:48px;margin-bottom:32px;">
+      <div class="section-tag">🗳️ Vote for Your Favorite</div>
+      <h1 class="section-title gradient-text">Meet the Participants</h1>
+      <p class="section-subtitle" id="voting-status-msg">
+        Loading voting status…
+      </p>
+    </div>
+
+    <!-- Voting status banner -->
+    <div id="voting-banner" class="hidden" style="background:linear-gradient(135deg,rgba(34,197,94,0.1),rgba(34,197,94,0.05));border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius);padding:16px 24px;margin-bottom:24px;display:flex;align-items:center;gap:12px;">
+      <span style="font-size:1.5rem;">🗳️</span>
+      <div>
+        <div style="font-weight:600;color:var(--success);">Voting is Open!</div>
+        <div style="font-size:0.85rem;color:var(--text-muted);">You can vote once for each category: කුමාරා and කුමරිය.</div>
+      </div>
+    </div>
+    <div id="voting-closed-banner" class="hidden" style="background:linear-gradient(135deg,rgba(239,68,68,0.1),rgba(239,68,68,0.05));border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius);padding:16px 24px;margin-bottom:24px;display:flex;align-items:center;gap:12px;">
+      <span style="font-size:1.5rem;">🔒</span>
+      <div>
+        <div style="font-weight:600;color:var(--error);">Voting is Currently Closed</div>
+        <div style="font-size:0.85rem;color:var(--text-muted);">The admin will open voting when the event begins.</div>
+      </div>
+    </div>
+
+    <!-- My Votes Summary (for logged in users) -->
+    <div id="my-votes-summary" class="hidden" style="background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);padding:20px 24px;margin-bottom:24px;">
+      <div style="font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+        <span>📊</span> My Votes
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.2rem;">👑</span>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">කුමාරා Vote</div>
+            <div id="my-male-vote" style="font-weight:600;font-size:0.9rem;color:var(--secondary);">Not voted yet</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.2rem;">👸</span>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">කුමරිය Vote</div>
+            <div id="my-female-vote" style="font-weight:600;font-size:0.9rem;color:var(--secondary);">Not voted yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <i class="fa fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input type="search" class="search-input" id="search-input" placeholder="Search participants…" aria-label="Search participants"/>
+      </div>
+      <div class="filter-tabs" role="tablist" aria-label="Category filter">
+        <button class="filter-tab active" data-filter="all"    role="tab" aria-selected="true">🌟 All</button>
+        <button class="filter-tab"        data-filter="male"   role="tab" aria-selected="false">👑 කුමාරා</button>
+        <button class="filter-tab"        data-filter="female" role="tab" aria-selected="false">👸 කුමරිය</button>
+      </div>
+      <select class="sort-select" id="sort-select" aria-label="Sort participants">
+        <option value="votes-desc">Most Votes</option>
+        <option value="votes-asc">Fewest Votes</option>
+        <option value="name-asc">Name A–Z</option>
+        <option value="name-desc">Name Z–A</option>
+        <option value="newest">Newest First</option>
+      </select>
+    </div>
+
+    <!-- Results count -->
+    <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;" id="results-count">Loading…</div>
+
+    <!-- Grid -->
+    <div class="participants-grid" id="participants-grid">
+      <div class="empty-state"><div class="spinner"></div></div>
+    </div>
+
+    <div style="height:80px;"></div>
+  </div>
+</div>
+
+<!-- FAB: Register as participant -->
+<button class="fab" onclick="window.location.href='register-participant.html'" title="Register as Participant" aria-label="Register as a participant">
+  <i class="fa fa-user-plus"></i>
+</button>
+
+<div class="toast-container" aria-live="polite"></div>
+
+<!-- ── Firebase & Scripts ─────────────────────────────────── -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+let allParticipants  = [];
+let currentFilter    = 'all';
+let currentSort      = 'votes-desc';
+let searchQuery      = '';
+let showVoteCounts   = true;
+let votingEnabled    = false;
+let unsubParticipants = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Read URL filter param
+  const urlFilter = new URLSearchParams(window.location.search).get('filter');
+  if (urlFilter === 'male' || urlFilter === 'female') {
+    currentFilter = urlFilter;
+    document.querySelectorAll('.filter-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === urlFilter);
+      btn.setAttribute('aria-selected', btn.dataset.filter === urlFilter ? 'true' : 'false');
+    });
+  }
+
+  initAuth(async (user) => {
+    hideLoading();
+    await loadSettings();
+    if (user) {
+      document.getElementById('my-votes-summary').classList.remove('hidden');
+      updateMyVotesSummary();
+    }
+    startRealtimeParticipants();
+  });
+  setTimeout(hideLoading, 4000);
+
+  // Filters
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      currentFilter = btn.dataset.filter;
+      renderParticipants();
+    });
+  });
+
+  // Search (debounced)
+  let searchTimer;
+  document.getElementById('search-input').addEventListener('input', e => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      searchQuery = sanitizeText(e.target.value, 100).toLowerCase();
+      renderParticipants();
+    }, 250);
+  });
+
+  // Sort
+  document.getElementById('sort-select').addEventListener('change', e => {
+    currentSort = e.target.value;
+    renderParticipants();
+  });
+});
+
+async function loadSettings() {
+  try {
+    const snap = await db.collection('settings').doc('event').get();
+    if (snap.exists) {
+      const d = snap.data();
+      votingEnabled  = d.votingEnabled  === true;
+      showVoteCounts = d.showVoteCounts !== false;
+    }
+  } catch(e) { console.error(e); }
+
+  document.getElementById('voting-banner').classList.toggle('hidden', !votingEnabled);
+  document.getElementById('voting-closed-banner').classList.toggle('hidden', votingEnabled);
+  document.getElementById('voting-status-msg').textContent = votingEnabled
+    ? 'Vote for your favorite කුමාරා & කුමරිය below!'
+    : 'Voting is currently closed. Check back soon!';
+}
+
+function startRealtimeParticipants() {
+  if (unsubParticipants) unsubParticipants();
+  unsubParticipants = db.collection('participants')
+    .onSnapshot(snap => {
+      allParticipants = [];
+      snap.forEach(doc => allParticipants.push({ id: doc.id, ...doc.data() }));
+      renderParticipants();
+    }, err => console.error('participants listener:', err));
+}
+
+function renderParticipants() {
+  let list = [...allParticipants];
+
+  // Filter by category
+  if (currentFilter !== 'all') list = list.filter(p => p.category === currentFilter);
+
+  // Search
+  if (searchQuery) {
+    list = list.filter(p =>
+      (p.name || '').toLowerCase().includes(searchQuery) ||
+      (p.email || '').toLowerCase().includes(searchQuery)
+    );
+  }
+
+  // Sort
+  list.sort((a, b) => {
+    switch (currentSort) {
+      case 'votes-desc': return (b.voteCount||0) - (a.voteCount||0);
+      case 'votes-asc':  return (a.voteCount||0) - (b.voteCount||0);
+      case 'name-asc':   return (a.name||'').localeCompare(b.name||'');
+      case 'name-desc':  return (b.name||'').localeCompare(a.name||'');
+      case 'newest':     return (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0);
+      default: return 0;
+    }
+  });
+
+  const grid = document.getElementById('participants-grid');
+  document.getElementById('results-count').textContent =
+    `Showing ${list.length} of ${allParticipants.length} participant${allParticipants.length !== 1 ? 's' : ''}`;
+
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">😔</div>
+      <div class="empty-text">${searchQuery ? 'No participants match your search.' : 'No participants in this category yet.'}</div>
+    </div>`;
+    return;
+  }
+
+  // Compute per-category max votes for progress bars
+  const maleMax   = Math.max(...list.filter(p=>p.category==='male').map(p=>p.voteCount||0), 1);
+  const femaleMax = Math.max(...list.filter(p=>p.category==='female').map(p=>p.voteCount||0), 1);
+
+  // Rank within their category (for medal badges)
+  const maleSorted   = [...list].filter(p=>p.category==='male').sort((a,b)=>(b.voteCount||0)-(a.voteCount||0));
+  const femaleSorted = [...list].filter(p=>p.category==='female').sort((a,b)=>(b.voteCount||0)-(a.voteCount||0));
+  const rankMap = {};
+  maleSorted.forEach((p,i)   => rankMap[p.id] = i+1);
+  femaleSorted.forEach((p,i) => rankMap[p.id] = i+1);
+
+  let html = '';
+  list.forEach(p => {
+    const maxV = p.category === 'male' ? maleMax : femaleMax;
+    const enriched = { ...p, maxVotes: maxV };
+    const voted = userVotes[p.category] || null;
+    html += buildParticipantCard(enriched, rankMap[p.id]||99, showVoteCounts && votingEnabled, voted);
+  });
+  grid.innerHTML = html;
+}
+
+// Called from app.js after a vote is cast
+function refreshParticipantsUI() {
+  renderParticipants();
+  updateMyVotesSummary();
+}
+
+async function updateMyVotesSummary() {
+  const maleEl   = document.getElementById('my-male-vote');
+  const femaleEl = document.getElementById('my-female-vote');
+  if (!maleEl || !femaleEl) return;
+
+  const getName = async (id) => {
+    if (!id) return null;
+    const snap = await db.collection('participants').doc(id).get().catch(() => null);
+    return snap?.data()?.name || 'Unknown';
+  };
+
+  const maleName   = await getName(userVotes.male);
+  const femaleName = await getName(userVotes.female);
+  maleEl.textContent   = maleName   ? ('✓ ' + maleName)   : 'Not voted yet';
+  femaleEl.textContent = femaleName ? ('✓ ' + femaleName) : 'Not voted yet';
+}
+</script>
+</body>
+</html>

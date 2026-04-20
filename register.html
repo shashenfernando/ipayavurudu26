@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account — iPay අවුරුදු 26</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<div class="stars-bg" aria-hidden="true"></div>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo">🏆</div>
+    <div>
+      <div class="nav-title-en">iPay Avurudu 26</div>
+      <div class="nav-title-si">අවුරුදු 26</div>
+    </div>
+  </a>
+  <div class="nav-actions">
+    <button class="dark-toggle">☀️</button>
+  </div>
+</nav>
+
+<main class="auth-page">
+  <div class="auth-card page-enter" style="max-width:500px;">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🌸</div>
+      <h1 class="auth-title">Join the Celebration!</h1>
+      <p class="auth-subtitle">Create your account to vote and participate in iPay Avurudu 26</p>
+    </div>
+
+    <form class="auth-form" id="register-form" novalidate>
+      <!-- Full Name -->
+      <div class="form-group">
+        <label class="form-label" for="fullname">Full Name <span>*</span></label>
+        <input type="text" id="fullname" class="form-input" placeholder="Your full name" autocomplete="name" maxlength="80" required/>
+        <div class="form-error hidden" id="name-error"></div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address <span>*</span></label>
+        <input type="email" id="email" class="form-input" placeholder="you@ipay.lk" autocomplete="email" maxlength="255" required/>
+        <div class="form-error hidden" id="email-error"></div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label" for="password">Password <span>*</span></label>
+        <div class="input-group">
+          <input type="password" id="password" class="form-input" placeholder="At least 8 characters" autocomplete="new-password" required/>
+          <span class="input-icon-right" id="toggle-pw" title="Show/hide password" role="button" tabindex="0">
+            <i class="fa fa-eye"></i>
+          </span>
+        </div>
+        <div class="form-error hidden" id="pw-error"></div>
+        <!-- Password strength indicator -->
+        <div id="pw-strength-wrap" style="margin-top:8px;display:none;">
+          <div style="height:4px;background:var(--glass-border);border-radius:2px;overflow:hidden;">
+            <div id="pw-strength-bar" style="height:100%;width:0;border-radius:2px;transition:all 0.3s;"></div>
+          </div>
+          <div id="pw-strength-label" style="font-size:0.78rem;margin-top:4px;color:var(--text-muted)"></div>
+        </div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-group">
+        <label class="form-label" for="confirm-pw">Confirm Password <span>*</span></label>
+        <div class="input-group">
+          <input type="password" id="confirm-pw" class="form-input" placeholder="Repeat your password" autocomplete="new-password" required/>
+          <span class="input-icon-right" id="toggle-cpw" title="Show/hide" role="button" tabindex="0">
+            <i class="fa fa-eye"></i>
+          </span>
+        </div>
+        <div class="form-error hidden" id="cpw-error"></div>
+      </div>
+
+      <!-- Terms -->
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+        <input type="checkbox" id="terms" style="width:18px;height:18px;margin-top:2px;accent-color:var(--primary);" required/>
+        <span style="font-size:0.85rem;color:var(--text-muted);line-height:1.5;">
+          I agree to participate in the iPay Avurudu 26 event and abide by the voting rules.
+        </span>
+      </label>
+      <div class="form-error hidden" id="terms-error"></div>
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="register-btn">
+        <i class="fa fa-user-plus"></i> Create Account
+      </button>
+    </form>
+
+    <div class="divider"></div>
+    <div class="auth-link">
+      Already have an account? <a href="login.html">Sign in →</a>
+    </div>
+    <div class="auth-link mt-2">
+      <a href="index.html" style="color:var(--text-muted);">← Back to Home</a>
+    </div>
+  </div>
+</main>
+
+<div class="toast-container" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  // Redirect if already logged in
+  auth.onAuthStateChanged(user => {
+    if (user) window.location.href = 'index.html';
+  });
+
+  // Password toggles
+  setupToggle('password', 'toggle-pw');
+  setupToggle('confirm-pw', 'toggle-cpw');
+
+  function setupToggle(inputId, btnId) {
+    const input = document.getElementById(inputId);
+    const btn   = document.getElementById(btnId);
+    const toggle = () => {
+      const isText = input.type === 'text';
+      input.type = isText ? 'password' : 'text';
+      btn.innerHTML = isText ? '<i class="fa fa-eye"></i>' : '<i class="fa fa-eye-slash"></i>';
+    };
+    btn.addEventListener('click', toggle);
+    btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') toggle(); });
+  }
+
+  // Password strength
+  const pwInput = document.getElementById('password');
+  pwInput.addEventListener('input', () => {
+    const val = pwInput.value;
+    const wrap  = document.getElementById('pw-strength-wrap');
+    const bar   = document.getElementById('pw-strength-bar');
+    const label = document.getElementById('pw-strength-label');
+    if (!val) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    const score = getPasswordStrength(val);
+    const levels = [
+      { pct: 25, color: '#EF4444', text: 'Weak' },
+      { pct: 50, color: '#F59E0B', text: 'Fair' },
+      { pct: 75, color: '#22C55E', text: 'Good' },
+      { pct: 100, color: '#16A34A', text: 'Strong 💪' },
+    ];
+    const level = levels[Math.min(score - 1, 3)] || levels[0];
+    bar.style.width  = level.pct + '%';
+    bar.style.background = level.color;
+    label.textContent = level.text;
+    label.style.color = level.color;
+  });
+
+  function getPasswordStrength(pw) {
+    let score = 0;
+    if (pw.length >= 8)  score++;
+    if (pw.length >= 12) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/\d/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return Math.ceil(score / 5 * 4);
+  }
+
+  // Registration form
+  const form      = document.getElementById('register-form');
+  const submitBtn = document.getElementById('register-btn');
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    clearErrors();
+
+    const name    = sanitizeText(document.getElementById('fullname').value.trim(), 80);
+    const email   = sanitizeText(document.getElementById('email').value.trim(), 255);
+    const pw      = document.getElementById('password').value;
+    const cpw     = document.getElementById('confirm-pw').value;
+    const terms   = document.getElementById('terms').checked;
+    let valid = true;
+
+    if (!name || name.length < 2) { showFieldError('name-error', 'Full name must be at least 2 characters.'); valid = false; }
+    if (!email || !isValidEmail(email)) { showFieldError('email-error', 'Please enter a valid email address.'); valid = false; }
+    if (!pw || pw.length < 8) { showFieldError('pw-error', 'Password must be at least 8 characters.'); valid = false; }
+    if (pw !== cpw) { showFieldError('cpw-error', 'Passwords do not match.'); valid = false; }
+    if (!terms) { showFieldError('terms-error', 'You must agree to the event rules.'); valid = false; }
+    if (!valid) return;
+
+    setLoading(submitBtn, true);
+    try {
+      // Create Firebase Auth user
+      const cred = await auth.createUserWithEmailAndPassword(email, pw);
+      // Update display name
+      await cred.user.updateProfile({ displayName: name });
+      // Save user document in Firestore
+      await db.collection('users').doc(cred.user.uid).set({
+        name:      name,
+        email:     email,
+        isAdmin:   ADMIN_EMAILS.includes(email),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      showToast('Account Created! 🎉', 'Welcome to iPay Avurudu 26!', 'success');
+      setTimeout(() => window.location.href = 'participants.html', 1000);
+    } catch(err) {
+      console.error(err);
+      handleRegisterError(err);
+    } finally {
+      setLoading(submitBtn, false);
+    }
+  });
+});
+
+function showFieldError(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = '⚠ ' + msg; el.classList.remove('hidden'); }
+}
+function clearErrors() {
+  document.querySelectorAll('.form-error').forEach(el => el.classList.add('hidden'));
+}
+function setLoading(btn, loading) {
+  btn.disabled = loading;
+  btn.innerHTML = loading
+    ? '<div class="spinner spinner-sm"></div> Creating account…'
+    : '<i class="fa fa-user-plus"></i> Create Account';
+}
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+function handleRegisterError(err) {
+  const map = {
+    'auth/email-already-in-use': 'An account with this email already exists.',
+    'auth/invalid-email':        'The email address is not valid.',
+    'auth/weak-password':        'Password is too weak. Use at least 8 characters.',
+    'auth/network-request-failed': 'Network error. Check your connection.',
+  };
+  const msg = map[err.code] || 'Registration failed. Please try again.';
+  showToast('Registration Failed', msg, 'error');
+  showFieldError('email-error', map['auth/email-already-in-use'] === msg ? msg : '');
+}
+</script>
+</body>
+</html>
